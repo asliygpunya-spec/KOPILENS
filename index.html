@@ -1,0 +1,409 @@
+
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KOPILENS</title>
+    <link rel="stylesheet" href="stylesheet.css">
+</head>
+<body>
+
+<header class="kopilens-header">
+    <h1>☕ KOPILENS</h1>
+    <p>Sistem Intelijen Ekonomi untuk Analisis Pasar Kopi Lokal</p>
+</header>
+
+<div class="container">
+
+<aside class="sidebar">
+    <h3>MENU UTAMA</h3>
+    <a class="active" onclick="showPage('dashboard',this)">Dashboard</a>
+    <a onclick="showPage('alternatif',this)">Alternatif Usaha</a>
+    <a onclick="showPage('decision',this)">Decision Support</a>
+    <a onclick="showPage('rekomendasi',this)">Rekomendasi</a>
+    <a onclick="showPage('tentang',this)">Tentang Sistem</a>
+</aside>
+
+<main>
+
+<section id="dashboard" class="section active">
+    <h2>Dashboard</h2>
+    <p class="description">Ringkasan informasi dan analisis tren pasar kopi untuk membantu pelaku usaha mengambil keputusan.</p>
+
+    <div class="cards">
+        <div class="card">
+            <p>Jumlah Alternatif Strategi</p>
+            <h2>3 Strategi</h2>
+        </div>
+        <div class="card">
+            <p>Metode Analisis</p>
+            <h2>WSM</h2>
+        </div>
+        <div class="card">
+            <p>Fokus Analisis</p>
+            <h2>Pasar Kopi</h2>
+        </div>
+    </div>
+
+    <div class="panel">
+        <h3>Gambaran Preferensi Konsumen</h3>
+        <p>Kopi instan susu — 53%</p>
+        <div class="bar"><span style="width:53%"></span></div>
+
+        <p>Kopi instan hitam — 43%</p>
+        <div class="bar"><span style="width:43%"></span></div>
+
+        <p>Kopi susu dingin dari kafe/restoran — 28%</p>
+        <div class="bar"><span style="width:28%"></span></div>
+
+        <p>Caffè latte — 27%</p>
+        <div class="bar"><span style="width:27%"></span></div>
+
+        <p class="note">
+            Sumber konteks: survei Jakpat April 2025, n=877,
+            sebagaimana dirangkum Databoks. Data nasional,
+            bukan hasil survei lokal.
+        </p>
+    </div>
+</section>
+
+<section id="alternatif" class="section">
+    <h2>Alternatif Strategi Usaha</h2>
+    <p class="description">Daftar alternatif strategi produk kopi yang akan dibandingkan.</p>
+
+    <div class="panel">
+        <table>
+            <thead>
+                <tr>
+                    <th>Kode</th>
+                    <th>Alternatif</th>
+                    <th>Permintaan</th>
+                    <th>Margin</th>
+                    <th>Investasi</th>
+                </tr>
+            </thead>
+            <tbody id="alternativeTable"></tbody>
+        </table>
+        <p class="note">Nilai awal merupakan ilustrasi untuk demonstrasi. Silakan ubah dengan data usaha yang sebenarnya.</p>
+    </div>
+</section>
+
+<section id="decision" class="section">
+    <h2>Decision Support System</h2>
+    <p class="description">Perhitungan Weighted Sum Model (WSM) untuk menentukan prioritas alternatif strategi usaha kopi.</p>
+
+    
+<div class="panel weight-panel">
+    <h3>⚖️ Pengaturan Bobot Kriteria</h3>
+    <p class="weight-description">
+        Atur tingkat kepentingan setiap kriteria dalam pengambilan keputusan.
+    </p>
+
+    <div class="weight-grid">
+
+        <div class="weight-item">
+            <label for="w1">📈 Permintaan</label>
+            <span class="criteria-type">Benefit</span>
+            <input id="w1" type="number" min="0" max="1"
+                   step="0.01" value="0.40">
+            <small>Bobot kepentingan pasar</small>
+        </div>
+
+        <div class="weight-item">
+            <label for="w2">💰 Margin Kontribusi</label>
+            <span class="criteria-type">Benefit</span>
+            <input id="w2" type="number" min="0" max="1"
+                   step="0.01" value="0.35">
+            <small>Bobot keuntungan usaha</small>
+        </div>
+
+        <div class="weight-item">
+            <label for="w3">🏦 Investasi Awal</label>
+            <span class="criteria-type cost">Cost</span>
+            <input id="w3" type="number" min="0" max="1"
+                   step="0.01" value="0.25">
+            <small>Bobot efisiensi modal</small>
+        </div>
+
+    </div>
+
+    <div class="weight-summary">
+        <div class="weight-summary-header">
+            <div>
+                <span class="summary-label">TOTAL BOBOT KRITERIA</span>
+                <h2 id="weightTotal">100%</h2>
+            </div>
+            <div id="weightStatus" class="weight-status valid">
+                ✓ Bobot Valid
+            </div>
+        </div>
+
+        <div class="weight-progress">
+            <div id="weightProgress" style="width:100%"></div>
+        </div>
+
+        <p id="weightMessage">
+            Total bobot sudah sesuai standar WSM (1,00).
+        </p>
+    </div>
+</div>
+
+
+    <div class="panel">
+        <h3>Nilai Alternatif</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Alternatif</th>
+                    <th>Permintaan (1–5)</th>
+                    <th>Margin (%)</th>
+                    <th>Investasi (juta Rp)</th>
+                </tr>
+            </thead>
+            <tbody id="inputTable"></tbody>
+        </table>
+
+        <button onclick="calculate()">Hitung Nilai WSM</button>
+        <div id="calculationResult"></div>
+    </div>
+</section>
+
+<section id="rekomendasi" class="section">
+    <h2>Hasil dan Rekomendasi</h2>
+    <p class="description">Rekomendasi dihasilkan berdasarkan skor WSM yang dihitung.</p>
+
+    <div class="panel">
+        <h3>Peringkat Strategi</h3>
+        <div id="ranking">Silakan lakukan perhitungan WSM terlebih dahulu.</div>
+    </div>
+</section>
+
+<section id="tentang" class="section">
+    <h2>Tentang Sistem</h2>
+    <div class="panel">
+        <h3>Intelijen Ekonomi Kopi</h3>
+        <p>
+            Website ini merupakan prototype sistem intelijen ekonomi
+            yang digunakan untuk membantu pelaku usaha menganalisis
+            informasi pasar kopi, preferensi konsumen, serta
+            menentukan strategi usaha.
+        </p>
+        <br>
+        <p><b>Metode:</b> Weighted Sum Model (WSM)</p>
+        <p><b>Bidang:</b> Intelijen Ekonomi</p>
+        <p><b>Objek:</b> Pasar kopi lokal</p>
+        <p><b>Tujuan:</b> Mendukung pengambilan keputusan pelaku usaha.</p>
+    </div>
+</section>
+
+</main>
+</div>
+
+<footer>
+    © 2026 Coffee Intelligence Dashboard | Project Intelijen Ekonomi
+</footer>
+
+<script>
+const alternatives = [
+    {code:"A1",name:"Kopi Susu Dingin",demand:5,margin:35,cost:8},
+    {code:"A2",name:"Kopi Hitam / Americano",demand:3,margin:30,cost:5},
+    {code:"A3",name:"Kopi Spesialti / Manual Brew",demand:2,margin:45,cost:15}
+];
+
+let lastResults = [];
+
+function showPage(id, element) {
+    document.querySelectorAll(".section").forEach(s => {
+        s.classList.remove("active");
+    });
+
+    document.getElementById(id).classList.add("active");
+
+    document.querySelectorAll(".sidebar a").forEach(a => {
+        a.classList.remove("active");
+    });
+
+    element.classList.add("active");
+}
+
+function renderTables() {
+    document.getElementById("alternativeTable").innerHTML =
+        alternatives.map(a => `
+        <tr>
+            <td>${a.code}</td>
+            <td>${a.name}</td>
+            <td>${a.demand}/5</td>
+            <td>${a.margin}%</td>
+            <td>Rp${a.cost} juta</td>
+        </tr>`).join("");
+
+    document.getElementById("inputTable").innerHTML =
+        alternatives.map((a,i) => `
+        <tr>
+            <td>${a.name}</td>
+            <td><input type="number" min="1" max="5" id="d${i}" value="${a.demand}"></td>
+            <td><input type="number" min="0" id="m${i}" value="${a.margin}"></td>
+            <td><input type="number" min="0.01" id="c${i}" value="${a.cost}"></td>
+        </tr>`).join("");
+}
+
+function calculate() {
+    const weights = [
+        Number(document.getElementById("w1").value),
+        Number(document.getElementById("w2").value),
+        Number(document.getElementById("w3").value)
+    ];
+
+    if (weights.some(w => !Number.isFinite(w) || w < 0)) {
+        alert("Bobot harus berupa angka nol atau lebih.");
+        return;
+    }
+
+    const total = weights.reduce((a,b) => a+b,0);
+
+    if (Math.abs(total-1) > 0.000001) {
+        alert("Total bobot harus sama dengan 1,00.");
+        return;
+    }
+
+    const values = alternatives.map((a,i) => ({
+        name: a.name,
+        demand: Number(document.getElementById("d"+i).value),
+        margin: Number(document.getElementById("m"+i).value),
+        cost: Number(document.getElementById("c"+i).value)
+    }));
+
+    if (values.some(v =>
+        !Number.isFinite(v.demand) || v.demand < 1 ||
+        v.demand > 5 || !Number.isFinite(v.margin) ||
+        v.margin < 0 || !Number.isFinite(v.cost) ||
+        v.cost <= 0
+    )) {
+        alert("Periksa kembali nilai alternatif. Investasi harus lebih dari nol.");
+        return;
+    }
+
+    const maxDemand = Math.max(...values.map(v=>v.demand));
+    const maxMargin = Math.max(...values.map(v=>v.margin));
+    const minCost = Math.min(...values.map(v=>v.cost));
+
+    lastResults = values.map(v => {
+        const n1 = v.demand/maxDemand;
+        const n2 = maxMargin === 0 ? 0 : v.margin/maxMargin;
+        const n3 = minCost/v.cost;
+
+        const score = weights[0]*n1 +
+                      weights[1]*n2 +
+                      weights[2]*n3;
+
+        return {...v,n1,n2,n3,score};
+    }).sort((a,b)=>b.score-a.score);
+
+    const resultHTML = lastResults.map((v,i) => `
+        <tr>
+            <td>${v.name}</td>
+            <td>${v.n1.toFixed(4)}</td>
+            <td>${v.n2.toFixed(4)}</td>
+            <td>${v.n3.toFixed(4)}</td>
+            <td><b>${v.score.toFixed(4)}</b></td>
+            <td>${i+1}</td>
+        </tr>
+    `).join("");
+
+    document.getElementById("calculationResult").innerHTML = `
+        <div class="result">
+            <h3>Hasil Perhitungan WSM</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Alternatif</th>
+                        <th>N C1</th>
+                        <th>N C2</th>
+                        <th>N C3</th>
+                        <th>Skor</th>
+                        <th>Peringkat</th>
+                    </tr>
+                </thead>
+                <tbody>${resultHTML}</tbody>
+            </table>
+            <p class="note">
+                Normalisasi benefit = nilai / nilai maksimum.
+                Normalisasi cost = nilai minimum / nilai.
+            </p>
+        </div>`;
+
+    document.getElementById("ranking").innerHTML =
+        lastResults.map((v,i) => `
+        <div style="margin-bottom:20px">
+            <b>${i+1}. ${v.name}</b>
+            <p>Skor: ${v.score.toFixed(4)}</p>
+            <div class="bar">
+                <span style="width:${v.score*100}%"></span>
+            </div>
+        </div>`).join("") +
+        `<div class="result">
+            <b>Prioritas tertinggi: ${lastResults[0].name}</b>
+            <p>Alternatif ini memperoleh skor tertinggi
+            berdasarkan bobot dan nilai yang dimasukkan.</p>
+        </div>`;
+}
+
+
+function updateWeightTotal() {
+    const w1 = Number(document.getElementById("w1").value);
+    const w2 = Number(document.getElementById("w2").value);
+    const w3 = Number(document.getElementById("w3").value);
+
+    const total = w1 + w2 + w3;
+
+    const validNumbers = [w1, w2, w3].every(w =>
+        Number.isFinite(w) && w >= 0 && w <= 1
+    );
+
+    const valid = validNumbers && Math.abs(total - 1) < 0.000001;
+
+    document.getElementById("weightTotal").textContent =
+        (total * 100).toFixed(1) + "%";
+
+    document.getElementById("weightProgress").style.width =
+        Math.min(total * 100, 100) + "%";
+
+    const status = document.getElementById("weightStatus");
+    const message = document.getElementById("weightMessage");
+    const progress = document.getElementById("weightProgress");
+
+    if (valid) {
+        status.className = "weight-status valid";
+        status.textContent = "✓ Bobot Valid";
+
+        message.textContent =
+            "Total bobot sudah sesuai standar WSM (1,00).";
+
+        progress.style.background = "#4d9661";
+    } else {
+        status.className = "weight-status invalid";
+        status.textContent = "⚠ Belum Valid";
+
+        message.textContent =
+            "Total bobot harus tepat 100% agar perhitungan WSM dapat dilakukan.";
+
+        progress.style.background = "#d68a48";
+    }
+}
+
+["w1", "w2", "w3"].forEach(id => {
+    document.getElementById(id).addEventListener(
+        "input",
+        updateWeightTotal
+    );
+});
+
+updateWeightTotal();
+renderTables();
+</script>
+
+</body>
+</html>
+
